@@ -51,9 +51,9 @@
                         <img src="/images/logo.webp" alt="Inversiones Infinity" width="200">
                     </a>
                     <p class="text-white">
-                        Somos una empresa de gestión y asesoría inmobiliaria con sede en la ciudad de La Serena. Equipo
-                        profesional dedicado a entregar un servicio de excelencia respaldado en su experiencia en el
-                        mercado inmobiliario. Contáctenos
+                        Somos una empresa dedicada a la gestión y asesoría inmobiliaria con sede en La Serena. Contamos
+                        con un equipo profesional comprometido en brindar un servicio de excelencia, respaldado por
+                        nuestra experiencia en el mercado inmobiliario. Contáctenos para recibir atención personalizada.
                     </p>
                 </div>
 
@@ -63,22 +63,22 @@
                             <h3 class="texto-titulo">Link de Interés</h3>
                             <ul class="nav flex-column">
                                 <li class="nav-item mb-2">
-                                    <a href="https://cbrls.cl/" class="nav-link link-interes p-0 text-white">
+                                    <a href="https://cbrls.cl/" class="nav-link link-interes p-0 text-white" target="_blank" rel="noopener">
                                         Conservador de Bienes Raices
                                     </a>
                                 </li>
                                 <li class="nav-item mb-2">
-                                    <a href="http://homer.sii.cl/" class="nav-link link-interes p-0 text-white">
+                                    <a href="http://homer.sii.cl/" class="nav-link link-interes p-0 text-white" target="_blank" rel="noopener">
                                         Servicio Impuestos Internos
                                     </a>
                                 </li>
                                 <li class="nav-item mb-2">
-                                    <a href="https://www.ine.cl/" class="nav-link link-interes p-0 text-white">
-                                        Instituto Nacional de Estadísticas
+                                    <a href="https://www.tgr.cl/" class="nav-link link-interes p-0 text-white" target="_blank" rel="noopener">
+                                        Tesorería General de la república
                                     </a>
                                 </li>
                                 <li class="nav-item mb-2">
-                                    <a href="https://www.google.cl/maps" class="nav-link link-interes p-0 text-white">
+                                    <a href="https://www.google.cl/maps" class="nav-link link-interes p-0 text-white" target="_blank" rel="noopener">
                                         Google Map
                                     </a>
                                 </li>
@@ -90,12 +90,12 @@
                 <div class="col-lg-4 col-md-12 align-self-center mb-4">
                     <div class="d-flex justify-content-lg-center">
                         <div>
-                            <h3 class="texto-titulo">Contáctenos</h3>
+                            <h3 class="texto-titulo">Contacto</h3>
                             <ul class="nav flex-column">
                                 <li class="nav-item mb-2 text-white">Los Carrera 242, La Serena</li>
                                 <li class="nav-item mb-2 text-white">Santiago Apóstol 4223, La Serena</li>
-                                <li class="nav-item mb-2 text-white">+569 81997643</li>
-                                <li class="nav-item mb-2 text-white">+569 81997643</li>
+                                <li class="nav-item mb-2 text-white">+569 23745938</li>
+                                <li class="nav-item mb-2 text-white">+569 34518938</li>
                             </ul>
                         </div>
                     </div>
@@ -106,7 +106,7 @@
         <div class="footer-creador py-4">
             <div class="container">
                 <div class="row justify-content-center text-center text-white">
-                    <div class="col-12 mb-3">@2025</div>
+                    <div class="col-12 mb-3">Infinity 2025</div>
                     <div class="col-12">
                         <div class="d-flex justify-content-center gap-4">
                             <a href="https://web.facebook.com/people/Inmobiliaria-Infinity/61550294184813/"
@@ -118,7 +118,7 @@
                 </div>
             </div>
         </div>
-        
+
     </footer>
 </body>
 

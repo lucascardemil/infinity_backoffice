@@ -20,7 +20,7 @@ class CreateClientesTable extends Migration
             $table->string('nombre');
             $table->string('email');
             $table->string('telefono');
-            $table->string('mensaje');
+            $table->text('mensaje');
             $table->integer('estado');
             $table->timestamps();
         });

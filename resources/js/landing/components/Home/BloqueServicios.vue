@@ -14,26 +14,26 @@
                         <img src="/images/apreton-de-manos.webp" width="80" height="80">
                     </div>
                     <h3 class="texto-titulo">Arrendamos tu propiedad</h3>
-                    <p class="text-muted fs-5">Arrendamos tu propiedad al arrendatario ideal, firmas tus contratos de
-                        arriendo 100% online y
-                        entregamos un informe completo del proceso al terminar la transacción.</p>
+                    <p class="text-muted fs-5">Encontramos al arrendatario ideal para tu propiedad, gestionamos todo el
+                        proceso de arriendo de forma 100% online y te entregamos un informe detallado al finalizar la
+                        transacción.</p>
                 </div>
                 <div class="col-lg-4 col-md-12 ">
                     <div class="mb-4">
                         <img src="/images/comprar-casa.webp" width="80" height="80">
                     </div>
                     <h3 class="texto-titulo">Vendemos tu propiedad</h3>
-                    <p class="text-muted fs-5">Ofrecemos tu propiedad, tanto a personas que buscan su primer hogar, como
-                        a inversionistas. Te apoyamos en todo el proceso, solo te encargas de firmar.</p>
+                    <p class="text-muted fs-5">Publicamos y promocionamos tu propiedad para llegar a más compradores, te
+                        acompañamos en cada etapa del proceso y solo tendrás que preocuparte de firmar la venta.</p>
                 </div>
                 <div class="col-lg-4 col-md-12">
                     <div class="mb-4">
                         <img src="/images/propiedad-administrativa.webp" width="80" height="80">
                     </div>
                     <h3 class="texto-titulo">Arrendamos tu propiedad</h3>
-                    <p class="text-muted fs-5">Arrendamos tu propiedad al arrendatario ideal, firmas tus contratos de
-                        arriendo 100% online y
-                        entregamos un informe completo del proceso al terminar la transacción.</p>
+                    <p class="text-muted fs-5">Administramos tu propiedad de principio a fin: buscamos al arrendatario
+                        ideal, gestionamos contratos de arriendo 100% online y te entregamos un informe completo al
+                        finalizar cada proceso.</p>
                 </div>
             </div>
         </div>

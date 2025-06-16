@@ -22,8 +22,8 @@
             </template>
         </ul>
 
-        <div class="row">
-            <div class="col-lg-4 col-md-12" v-for="propiedad in obtenerPropiedadesPorTipo">
+        <div class="row row-cols-4">
+            <div class="col" v-for="propiedad in obtenerPropiedadesPorTipo">
                 <CardPropiedades :propiedad="propiedad"></CardPropiedades>
             </div>
         </div>
