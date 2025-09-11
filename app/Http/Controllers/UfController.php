@@ -31,7 +31,7 @@ class UFController extends Controller
         try {
             $uf = UF::first();
             if (!$uf) {
-                return response()->json(['message' => 'UF no encontrado'], 404);
+                return response()->json(0, 200);
             }
             return response()->json($uf, 200);
         } catch (\Exception $e) {

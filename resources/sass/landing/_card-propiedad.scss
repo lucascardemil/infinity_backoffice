@@ -1,0 +1,98 @@
+.card-custom-propiedad {
+    border: 1px solid #e4e4e4;
+    border-radius: 12px;
+    display: block;
+    overflow: hidden
+}
+
+.card-custom-propiedad .card-images-custom {
+    display: block;
+    flex-shrink: 0;
+    position: relative
+}
+
+.card-custom-propiedad .card-images-custom .card-text-top {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    left: 16px;
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    z-index: 1
+}
+
+.card-custom-propiedad .card-images-custom .card-text-bottom {
+    bottom: 16px;
+    inset-inline-start: 16px;
+    position: absolute;
+    z-index: 1
+}
+
+.card-custom-propiedad .card-images-custom:after {
+    background-color: rgba(0,0,0,.502);
+    bottom: 0;
+    content: "";
+    left: 0;
+    opacity: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transition: all .3s ease
+}
+
+.card-custom-propiedad .card-images-style {
+    overflow: hidden;
+    position: relative
+}
+
+.card-custom-propiedad .card-images-style img {
+    aspect-ratio: 16/9;
+    -o-object-fit: cover;
+    object-fit: cover;
+    transition: all .3s ease;
+    width: 100%
+}
+
+.card-custom-propiedad .archive-bottom {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 16px 20px
+}
+
+.card-custom-propiedad:hover .card-images-custom:after {
+    opacity: 1
+}
+
+.card-custom-propiedad:hover .card-images-style img {
+    transform: scale(1.05)
+}
+
+.card-custom-propiedad.lg .card-images-custom .card-text-top {
+    flex-wrap: wrap
+}
+
+.card-custom-propiedad.style-2 .card-images-custom:after {
+    background: linear-gradient(180deg,rgba(11,33,50,0),rgba(11,33,50,.9));
+    bottom: 0;
+    content: "";
+    height: 132px;
+    left: 0;
+    opacity: 1;
+    position: absolute;
+    right: 0;
+    top: unset;
+    transition: all .4s ease;
+    width: 100%
+}
+
+.card-custom-propiedad.list-style-2 .card-images-style {
+    width: 330px
+}
+
+.card-custom-propiedad.list-style-2 .card-images-style img {
+    -o-object-fit: unset;
+    object-fit: unset
+}

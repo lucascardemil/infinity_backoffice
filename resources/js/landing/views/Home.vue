@@ -3,9 +3,9 @@
         <swiper :slides-per-view="slidesPerView" :space-between="spaceBetween" :loop="true" :navigation="false"
             :autoplay="{ delay: 3000, disableOnInteraction: false }">
             <swiper-slide class="swiper-slide position-relative">
-                <img src="/images/FONDO-1.webp" class="d-block w-100" alt="...">
+                <img src="/images/FONDO-1.webp" class="img-propiedad-carrusel" alt="...">
                 <div class="slide-caption-overlay d-flex flex-column justify-content-center align-items-center">
-                    <div class="slide-caption-content text-white text-center p-4 rounded">
+                    <div class="slide-caption-content text-white rounded">
                         <h1 class="fw-bold mb-2">Búsqueda de Bienes Raíces</h1>
                         <p class="mb-0">
                             INFINITY, pone a disposición su Plataforma Comercial para la Compra, Venta o
@@ -16,9 +16,9 @@
                 </div>
             </swiper-slide>
             <swiper-slide class="swiper-slide position-relative">
-                <img src="/images/FONDO-2.webp" class="d-block w-100" alt="...">
+                <img src="/images/FONDO-2.webp" class="img-propiedad-carrusel" alt="...">
                 <div class="slide-caption-overlay d-flex flex-column justify-content-center align-items-center">
-                    <div class="slide-caption-content text-white text-center p-4 rounded">
+                    <div class="slide-caption-content text-white  rounded">
                         <h1 class="fw-bold mb-2">Administración de Arriendo</h1>
                         <p class="mb-0">
                             INFINITY, pone a disposición su Estructura Organizacional para llevar a cabo la
@@ -31,9 +31,9 @@
                 </div>
             </swiper-slide>
             <swiper-slide class="swiper-slide position-relative">
-                <img src="/images/FONDO-3.webp" class="d-block w-100" alt="...">
+                <img src="/images/FONDO-3.webp" class="img-propiedad-carrusel" alt="...">
                 <div class="slide-caption-overlay d-flex flex-column justify-content-center align-items-center">
-                    <div class="slide-caption-content text-white text-center p-4 rounded">
+                    <div class="slide-caption-content text-white rounded">
                         <h1 class="fw-bold mb-2">Gestión de Compra y Venta de Propiedades</h1>
                         <p class="mb-0">
                             INFINITY, apoya y asesora en todo momento en la recepción del Bien Raíz para su Venta, así
@@ -45,9 +45,9 @@
                 </div>
             </swiper-slide>
             <swiper-slide class="swiper-slide position-relative">
-                <img src="/images/FONDO-4.webp" class="d-block w-100" alt="...">
+                <img src="/images/FONDO-4.webp" class="img-propiedad-carrusel" alt="...">
                 <div class="slide-caption-overlay d-flex flex-column justify-content-center align-items-center">
-                    <div class="slide-caption-content text-white text-center p-4 rounded">
+                    <div class="slide-caption-content text-white rounded">
                         <h1 class="fw-bold mb-2">Arriendo de Propiedades</h1>
                         <p class="mb-0">
                             INFINITY, pone a disposición su Estructura Organizacional para llevar a cabo la
@@ -65,7 +65,7 @@
         <BloqueAgentes :agentes="agentes" />
         <BloqueSucursales />
         <BloqueColaboradores />
-        <Whatsapp v-show="whatsapp.estado" :whatsapp="whatsapp"/>
+        <Whatsapp v-show="whatsapp.estado" :whatsapp="whatsapp" />
     </div>
 </template>
 <script>

@@ -118,17 +118,19 @@ class PropiedadController extends Controller
         if ($request->has('imagenes')) {
             $imagenes = $request->imagenes;
 
-            foreach ($imagenes as $index => $imagen) {
-                $uploadedImage = $this->imageCloudinaryController->uploadPropiedades($imagen['archivo']);
-                $url_imagen_cloudinary = $uploadedImage->getData(true)['url'] ?? null;
+            if (is_array($imagenes) && !empty($imagenes)) {
+                foreach ($imagenes as $index => $imagen) {
+                    $uploadedImage = $this->imageCloudinaryController->uploadPropiedades($imagen['archivo']);
+                    $url_imagen_cloudinary = $uploadedImage->getData(true)['url'] ?? null;
 
-                ImagePropiedad::create([
-                    'propiedad_id' => $propiedad->id,
-                    'principal' => $imagen['principal'] == 'true' ? 1 : 0,
-                    'posicion' => $index,
-                    'ruta_imagen' => $url_imagen_cloudinary,
-                    'estado' => 0,
-                ]);
+                    ImagePropiedad::create([
+                        'propiedad_id' => $propiedad->id,
+                        'principal' => $imagen['principal'] == 'true' ? 1 : 0,
+                        'posicion' => $index,
+                        'ruta_imagen' => $url_imagen_cloudinary,
+                        'estado' => 0,
+                    ]);
+                }
             }
         }
 
@@ -183,17 +185,19 @@ class PropiedadController extends Controller
         if ($request->has('imagenes')) {
             $imagenes = $request->imagenes;
 
-            foreach ($imagenes as $index => $imagen) {
-                $uploadedImage = $this->imageCloudinaryController->uploadPropiedades($imagen['archivo']);
-                $url_imagen_cloudinary = $uploadedImage->getData(true)['url'] ?? null;
+            if (is_array($imagenes) && !empty($imagenes)) {
+                foreach ($imagenes as $index => $imagen) {
+                    $uploadedImage = $this->imageCloudinaryController->uploadPropiedades($imagen['archivo']);
+                    $url_imagen_cloudinary = $uploadedImage->getData(true)['url'] ?? null;
 
-                ImagePropiedad::create([
-                    'propiedad_id' => $propiedad->id,
-                    'principal' => $imagen['principal'] == 'true' ? 1 : 0,
-                    'posicion' => $index,
-                    'ruta_imagen' => $url_imagen_cloudinary,
-                    'estado' => 0,
-                ]);
+                    ImagePropiedad::create([
+                        'propiedad_id' => $propiedad->id,
+                        'principal' => $imagen['principal'] == 'true' ? 1 : 0,
+                        'posicion' => $index,
+                        'ruta_imagen' => $url_imagen_cloudinary,
+                        'estado' => 0,
+                    ]);
+                }
             }
         }
 

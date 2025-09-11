@@ -24,6 +24,8 @@ window.Vue = require('vue').default;
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 Vue.component('home', require('./views/Home.vue').default);
 Vue.component('propiedad', require('./views/Propiedad.vue').default);
+Vue.component('quienes-somos', require('./views/QuienesSomos.vue').default);
+Vue.component('servicios-inmobiliarios', require('./views/ServiciosInmobiliarios.vue').default);
 /**
  * Next, we will create a fresh Vue application instance and attach it to
  * the page. Then, you may begin adding components to this application
@@ -31,5 +33,18 @@ Vue.component('propiedad', require('./views/Propiedad.vue').default);
  */
 
 const app = new Vue({
-    el: '#app'
+    el: '#app',
+    mounted() {
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('page-loader');
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 500); // espera que termine la transición
+                }, 500); // tu tiempo deseado
+            }
+        });
+    }
 });

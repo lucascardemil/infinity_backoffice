@@ -2,3 +2,9 @@ body{
     font-family: $font-family-base !important;
     background-color: $label-color !important;
 }
+
+// If you need to use CSS variables, define them inside a selector:
+:root {
+  --bs-body-color: #212529 !important;
+  --bs-body-bg: #fff !important;
+}

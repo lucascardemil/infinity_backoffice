@@ -5474,7 +5474,7 @@ swiper_vue2__WEBPACK_IMPORTED_MODULE_0__.SwiperCore.use([swiper__WEBPACK_IMPORTE
   },
   data: function data() {
     return {
-      images: ['/images/colaborador1.webp', '/images/colaborador1.webp', '/images/colaborador1.webp', '/images/colaborador1.webp', '/images/colaborador1.webp', '/images/colaborador1.webp'],
+      images: ['/images/santander.webp', '/images/portalinmobiliario.webp', '/images/equifax.webp'],
       slidesPerView: 2,
       spaceBetween: 20
     };
@@ -5495,7 +5495,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _CardPropiedades_CardPropiedades_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../CardPropiedades/CardPropiedades.vue */ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue");
-/* harmony import */ var _utils_formatoMiles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utils/formatoMiles */ "./resources/js/landing/utils/formatoMiles.js");
+/* harmony import */ var _Cargando_LoadingCardPropiedades_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Cargando/LoadingCardPropiedades.vue */ "./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue");
+/* harmony import */ var _utils_formatoMiles__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../utils/formatoMiles */ "./resources/js/landing/utils/formatoMiles.js");
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
@@ -5506,15 +5514,28 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   components: {
-    CardPropiedades: _CardPropiedades_CardPropiedades_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
+    CardPropiedades: _CardPropiedades_CardPropiedades_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
+    LoadingCardPropiedades: _Cargando_LoadingCardPropiedades_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
     return {
       tipos_propiedades: [],
+      ubicaciones: [],
+      comunas: [],
       obtenerPropiedadesPorTipo: [],
       marcarBotonActivo: null,
-      propiedadesMostradas: 3 // Mostrar solo 3 al inicio
+      propiedadesMostradas: 12,
+      // Mostrar 12 al inicio
+      regionSeleccionada: '',
+      comunaSeleccionada: '',
+      tipoPropiedadSeleccionada: '',
+      loading: false
     };
+  },
+  computed: {
+    propiedadesParaMostrar: function propiedadesParaMostrar() {
+      return this.obtenerPropiedadesPorTipo.slice(0, this.propiedadesMostradas);
+    }
   },
   watch: {
     propiedades: {
@@ -5524,7 +5545,7 @@ __webpack_require__.r(__webpack_exports__);
           return;
         }
         propiedades.forEach(function (propiedad) {
-          propiedad.valor_pesos = (0,_utils_formatoMiles__WEBPACK_IMPORTED_MODULE_1__.formatoMiles)(propiedad.valor_pesos);
+          propiedad.valor_pesos = (0,_utils_formatoMiles__WEBPACK_IMPORTED_MODULE_2__.formatoMiles)(propiedad.valor_pesos);
         });
         this.obtenerTipoPropiedades(propiedades);
         this.mostrarTodasPropiedades();
@@ -5534,29 +5555,76 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     obtenerTipoPropiedades: function obtenerTipoPropiedades(propiedades) {
       var tiposUnicos = [];
+      var regionesMap = {};
       propiedades.forEach(function (propiedad) {
         if (!tiposUnicos.some(function (tipo) {
           return tipo.id === propiedad.tipo_propiedad.id;
         })) {
           tiposUnicos.push(propiedad.tipo_propiedad);
         }
+        var region = propiedad.ubicacion.region;
+        var comuna = propiedad.ubicacion.ciudad;
+        if (!regionesMap[region]) {
+          regionesMap[region] = new Set();
+        }
+        regionesMap[region].add(comuna);
+      });
+      this.ubicaciones = Object.entries(regionesMap).map(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+          region = _ref2[0],
+          comunasSet = _ref2[1];
+        return {
+          region: region,
+          comunas: Array.from(comunasSet)
+        };
       });
       this.tipos_propiedades = tiposUnicos;
     },
     mostrarTodasPropiedades: function mostrarTodasPropiedades() {
       this.marcarBotonActivo = 0;
       this.obtenerPropiedadesPorTipo = this.propiedades;
-      this.propiedadesMostradas = 3; // Reinicia el contador al cambiar filtro
-    },
-    mostrarPorTipoPropiedad: function mostrarPorTipoPropiedad(id) {
-      this.marcarBotonActivo = id;
-      this.obtenerPropiedadesPorTipo = this.propiedades.filter(function (propiedad) {
-        return propiedad.tipo_propiedad.id === id;
-      });
-      this.propiedadesMostradas = 3; // Reinicia el contador al cambiar filtro
+      this.propiedadesMostradas = 12;
     },
     verMasPropiedades: function verMasPropiedades() {
       this.propiedadesMostradas += 3;
+    },
+    actualizarComunas: function actualizarComunas() {
+      var _this = this;
+      var ubicacionSeleccionada = this.ubicaciones.find(function (ubicacion) {
+        return ubicacion.region === _this.regionSeleccionada;
+      });
+      this.comunas = ubicacionSeleccionada ? ubicacionSeleccionada.comunas : [];
+    },
+    buscarPropiedades: function buscarPropiedades() {
+      var _this2 = this;
+      this.loading = true;
+      this.propiedadesMostradas = 12;
+      setTimeout(function () {
+        var filtradas = _this2.propiedades;
+        if (_this2.regionSeleccionada) {
+          filtradas = filtradas.filter(function (propiedad) {
+            return propiedad.ubicacion.region === _this2.regionSeleccionada;
+          });
+        }
+        if (_this2.comunaSeleccionada) {
+          filtradas = filtradas.filter(function (propiedad) {
+            return propiedad.ubicacion.ciudad === _this2.comunaSeleccionada;
+          });
+        }
+        if (_this2.tipoPropiedadSeleccionada) {
+          filtradas = filtradas.filter(function (propiedad) {
+            return propiedad.tipo_propiedad.id === _this2.tipoPropiedadSeleccionada;
+          });
+        }
+        _this2.obtenerPropiedadesPorTipo = filtradas;
+        _this2.loading = false;
+      }, 1000);
+    },
+    limpiarFiltros: function limpiarFiltros() {
+      this.regionSeleccionada = '';
+      this.comunaSeleccionada = '';
+      this.tipoPropiedadSeleccionada = '';
+      this.mostrarTodasPropiedades();
     }
   }
 });
@@ -5678,22 +5746,115 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _mixins_propiedades_servicesPropiedades__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../mixins/propiedades/servicesPropiedades */ "./resources/js/landing/mixins/propiedades/servicesPropiedades.js");
 /* harmony import */ var _mixins_agentes_servicesAgentes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../mixins/agentes/servicesAgentes */ "./resources/js/landing/mixins/agentes/servicesAgentes.js");
-/* harmony import */ var _components_DetallePropiedad_BloqueImagenes_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../components/DetallePropiedad/BloqueImagenes.vue */ "./resources/js/landing/components/DetallePropiedad/BloqueImagenes.vue");
-/* harmony import */ var _components_DetallePropiedad_BloqueDetallePropiedad_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../components/DetallePropiedad/BloqueDetallePropiedad.vue */ "./resources/js/landing/components/DetallePropiedad/BloqueDetallePropiedad.vue");
+/* harmony import */ var _mixins_whatsapp_servicesWhatsapp__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../mixins/whatsapp/servicesWhatsapp */ "./resources/js/landing/mixins/whatsapp/servicesWhatsapp.js");
+/* harmony import */ var _components_DetallePropiedad_BloqueImagenes_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../components/DetallePropiedad/BloqueImagenes.vue */ "./resources/js/landing/components/DetallePropiedad/BloqueImagenes.vue");
+/* harmony import */ var _components_DetallePropiedad_BloqueDetallePropiedad_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../components/DetallePropiedad/BloqueDetallePropiedad.vue */ "./resources/js/landing/components/DetallePropiedad/BloqueDetallePropiedad.vue");
+/* harmony import */ var _components_Whatsapp_Whatsapp_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/Whatsapp/Whatsapp.vue */ "./resources/js/landing/components/Whatsapp/Whatsapp.vue");
+
+
 
 
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
-  mixins: [_mixins_propiedades_servicesPropiedades__WEBPACK_IMPORTED_MODULE_0__["default"], _mixins_agentes_servicesAgentes__WEBPACK_IMPORTED_MODULE_1__["default"]],
+  mixins: [_mixins_propiedades_servicesPropiedades__WEBPACK_IMPORTED_MODULE_0__["default"], _mixins_agentes_servicesAgentes__WEBPACK_IMPORTED_MODULE_1__["default"], _mixins_whatsapp_servicesWhatsapp__WEBPACK_IMPORTED_MODULE_2__["default"]],
   components: {
-    BloqueImagenes: _components_DetallePropiedad_BloqueImagenes_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-    BloqueDetallePropiedad: _components_DetallePropiedad_BloqueDetallePropiedad_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
+    BloqueImagenes: _components_DetallePropiedad_BloqueImagenes_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    BloqueDetallePropiedad: _components_DetallePropiedad_BloqueDetallePropiedad_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    Whatsapp: _components_Whatsapp_Whatsapp_vue__WEBPACK_IMPORTED_MODULE_5__["default"]
   },
   props: ['propiedad'],
   created: function created() {
     this.fetchAllPropiedades();
     this.fetchAllAgentes();
+    this.fetchAllWhatsapp();
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js":
+/*!******************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js ***!
+  \******************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm.js");
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  __name: 'ServiciosInmobiliarios',
+  setup: function setup(__props) {
+    var servicios = [{
+      titulo: 'Búsqueda de Bienes Raíces',
+      descripcion: 'Te ayudamos a encontrar la propiedad ideal según tus necesidades.'
+    }, {
+      titulo: 'Gestión de Compra y Venta de Propiedades',
+      descripcion: 'Asesoría completa en procesos de compra y venta de inmuebles.'
+    }, {
+      titulo: 'Arriendo de Propiedades',
+      descripcion: 'Facilitamos el proceso de arriendo de tu propiedad o búsqueda de arriendo.'
+    }, {
+      titulo: 'Administración de Arriendos',
+      descripcion: 'Gestionamos y administramos tus propiedades en arriendo.'
+    }, {
+      titulo: 'Gestión y Asesoría en Apertura de Créditos Hipotecarios y Financiamiento',
+      descripcion: 'Te orientamos en la obtención de créditos hipotecarios y financiamiento.'
+    }, {
+      titulo: 'Gestión en el Corretaje de Propiedades',
+      descripcion: 'Intermediamos en la compra, venta o arriendo de propiedades.'
+    }, {
+      titulo: 'Servicio de Orientación para la Tasación de una Propiedad y Servicio de Tasación',
+      descripcion: 'Te asesoramos y realizamos tasaciones profesionales.'
+    }, {
+      titulo: 'Subdivisión Predial',
+      descripcion: 'Asesoría en procesos de subdivisión de terrenos.'
+    }, {
+      titulo: 'Asesoría Legal para el Estudio de Título de una Propiedad',
+      descripcion: 'Revisamos y analizamos títulos de propiedad para tu seguridad jurídica.'
+    }, {
+      titulo: 'Asesoría Legal en la orientación de Procesos Legales',
+      descripcion: ['Revisión y Redacción de Escrituras Públicas.', 'Revisión y Redacción de Contrato.', 'Confección Promesa de Compra Venta y compraventa definitiva.', 'Temas particulares y de controversia.', 'Arrendamiento de un Bien Raíz.', 'Partición de un Bien Raíz.', 'Servicio de Apoyo y Gestión en el Proceso de Remate de un Bien Raíz (Demandado; Demandante y/o Comprador).', 'Servicio de Apoyo Jurídico para la recuperación de un Inmueble.']
+    }, {
+      titulo: 'Asesoría y apoyo en los trámites para la obtención de documentos de una propiedad',
+      descripcion: 'Te ayudamos a gestionar y obtener documentos legales de tu propiedad.'
+    }, {
+      titulo: 'Revisión de Antecedentes Financieros de Potenciales Clientes',
+      descripcion: 'Analizamos antecedentes financieros para operaciones seguras.'
+    }, {
+      titulo: 'Servicio de Marketing y Gestión Comercial de la Propiedad',
+      descripcion: ["Confección de la Carpeta Técnica del Inmueble.", "Servicios Legales", "Asistencia en Promoción y Publicidad de un Bien Raíz.", "Servicio de Fotografía Profesional.", "Publicación en Portales Inmobiliarios.", "Publicación en Medios de Comunicación masiva.", "Publicidad en Página Web INFINITY y Redes Sociales.", "Cobranza de la renta del inmueble.", "Verificación y Control del Pago Arriendos Diarios y Mensuales"],
+      descripcionAdicional: {
+        "Otros Servicios inmobiliarios:": ["Construcción", "Reparación", "Habilitación", "Remodelación", "Acondicionamiento"]
+      }
+    }, {
+      titulo: 'Otros Temas Particulares y de Controversias',
+      descripcion: 'Consultas y asesorías en temas particulares o controversias inmobiliarias.'
+    }];
+    var modalAbierto = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(false);
+    var modalServicio = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)({
+      titulo: '',
+      descripcion: ''
+    });
+    function abrirModal(servicio) {
+      modalServicio.value = servicio;
+      modalAbierto.value = true;
+    }
+    function cerrarModal() {
+      modalAbierto.value = false;
+    }
+    return {
+      __sfc: true,
+      servicios: servicios,
+      modalAbierto: modalAbierto,
+      modalServicio: modalServicio,
+      abrirModal: abrirModal,
+      cerrarModal: cerrarModal
+    };
   }
 });
 
@@ -5714,57 +5875,64 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("a", {
-    staticClass: "text-decoration-none",
+  return _c("div", {
+    staticClass: "card-custom-propiedad"
+  }, [_c("div", {
+    staticClass: "card-header-custom"
+  }, [_c("a", {
+    staticClass: "card-images-custom",
     attrs: {
-      href: "/propiedad/".concat(_vm.propiedad.titulo.toLowerCase().replace(/\s+/g, "-"))
+      href: "/propiedad/".concat(_vm.propiedad.titulo.toLowerCase().replace(/\s+/g, "-")),
+      target: "_blank"
     }
   }, [_c("div", {
-    staticClass: "card card-imagenes-destacadas bg-white mb-3"
+    staticClass: "card-images-style"
   }, [_vm.propiedad.imagenes.length > 0 ? [_vm._l(_vm.propiedad.imagenes, function (imagen, index) {
     var _imagen$url;
     return imagen.principal ? _c("img", {
-      staticClass: "card-img-top",
       attrs: {
         src: (_imagen$url = imagen.url) !== null && _imagen$url !== void 0 ? _imagen$url : imagen.ruta_imagen,
-        alt: "..."
+        loading: "lazy",
+        alt: "propiedad imagen principal"
       }
     }) : _vm._e();
   }), _vm._v(" "), !_vm.propiedad.imagenes.some(function (imagen) {
     return imagen.principal;
   }) ? _c("img", {
-    staticClass: "card-img-top",
     attrs: {
       src: "/images/propiedad_defecto.webp",
-      alt: "..."
+      loading: "lazy",
+      alt: "propiedad por defecto"
     }
   }) : _vm._e()] : [_c("img", {
-    staticClass: "card-img-top",
     attrs: {
       src: "/images/propiedad_defecto.webp",
-      alt: "..."
+      loading: "lazy",
+      alt: "propiedad por defecto"
     }
-  })], _vm._v(" "), _c("div", {
-    staticClass: "card-img-overlay"
+  })]], 2), _vm._v(" "), _c("div", {
+    staticClass: "card-text-top"
   }, [_c("div", {
     staticClass: "d-flex gap-2"
-  }, [_vm.propiedad.categoria_secundaria ? _c("div", {
-    staticClass: "card-tipo-publicacion"
-  }, [_vm.propiedad.categoria_secundaria.nombre !== "Estandar" ? _c("h5", [_c("span", {
+  }, [_vm.propiedad.categoria_secundaria && _vm.propiedad.categoria_secundaria.nombre !== "Estandar" ? _c("span", {
     staticClass: "badge bg-success text-white"
-  }, [_vm._v(_vm._s(_vm.propiedad.categoria_secundaria.nombre))])]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.propiedad.formato_negocio ? _c("div", {
-    staticClass: "card-formato-negocio"
-  }, [_c("h5", [_c("span", {
+  }, [_vm._v("\n                        " + _vm._s(_vm.propiedad.categoria_secundaria.nombre) + "\n                    ")]) : _vm._e(), _vm._v(" "), _vm.propiedad.formato_negocio ? _c("span", {
     staticClass: "badge bg-danger text-white"
-  }, [_vm._v(_vm._s(_vm.propiedad.formato_negocio.nombre))])])]) : _vm._e()])]), _vm._v(" "), _vm.propiedad.tipo_propiedad ? _c("div", {
-    staticClass: "card-tipo-propiedad"
-  }, [_c("h5", [_c("span", {
-    staticClass: "badge bg-light text-dark"
-  }, [_vm._v(_vm._s(_vm.propiedad.tipo_propiedad.nombre))])])]) : _vm._e(), _vm._v(" "), _vm.propiedad.titulo.length > 0 || _vm.propiedad.nombre_region.length > 0 || _vm.propiedad.nombre_ciudad.length > 0 || _vm.propiedad.m2_superficie.length > 0 || _vm.propiedad.m2_construido.length > 0 || _vm.propiedad.pisos.length > 0 || _vm.propiedad.dormitorios.length > 0 || _vm.propiedad.banos.length > 0 ? _c("div", {
-    staticClass: "card-body"
+  }, [_vm._v("\n                        " + _vm._s(_vm.propiedad.formato_negocio.nombre) + "\n                    ")]) : _vm._e()])]), _vm._v(" "), _vm.propiedad.tipo_propiedad ? _c("div", {
+    staticClass: "card-text-bottom"
+  }, [_c("span", {
+    staticClass: "badge bg-light text-dark style-2"
+  }, [_vm._v(_vm._s(_vm.propiedad.tipo_propiedad.nombre))])]) : _vm._e()]), _vm._v(" "), _vm.propiedad.titulo.length > 0 || _vm.propiedad.nombre_region.length > 0 || _vm.propiedad.nombre_ciudad.length > 0 || _vm.propiedad.m2_superficie.length > 0 || _vm.propiedad.m2_construido.length > 0 || _vm.propiedad.pisos.length > 0 || _vm.propiedad.dormitorios.length > 0 || _vm.propiedad.banos.length > 0 ? _c("div", {
+    staticClass: "card-body p-3"
+  }, [_c("a", {
+    staticClass: "text-decoration-none",
+    attrs: {
+      href: "/propiedad/".concat(_vm.propiedad.titulo.toLowerCase().replace(/\s+/g, "-")),
+      target: "_blank"
+    }
   }, [_vm.propiedad.titulo.length > 0 ? _c("h5", {
     staticClass: "card-title texto-subtitulo"
-  }, [_vm._v("\n                " + _vm._s(_vm.propiedad.titulo) + "\n            ")]) : _vm._e(), _vm._v(" "), _vm.propiedad.direccion.length > 0 || _vm.propiedad.ubicacion.length > 0 ? _c("p", {
+  }, [_vm._v("\n                    " + _vm._s(_vm.propiedad.titulo) + "\n                ")]) : _vm._e()]), _vm._v(" "), _vm.propiedad.direccion.length > 0 || _vm.propiedad.ubicacion.length > 0 ? _c("p", {
     staticClass: "card-text"
   }, [_c("i", {
     staticClass: "bi bi-geo-alt"
@@ -5816,7 +5984,7 @@ var render = function render() {
   }), _vm._v(" "), _c("b", {
     staticClass: "card-text mb-0"
   }, [_vm._v(_vm._s(_vm.propiedad.banos))])]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.propiedad.valor_pesos !== "" ? _c("div", {
-    staticClass: "card-footer d-flex p-3 align-items-center justify-content-between"
+    staticClass: "card-footer border-top d-flex p-3 align-items-center justify-content-between"
   }, [_vm.propiedad.users.imagenes.length > 0 ? _c("div", {
     staticClass: "d-flex gap-2 align-items-center"
   }, [_c("div", {
@@ -5830,9 +5998,186 @@ var render = function render() {
     staticClass: "text-dark"
   }, [_vm._v(_vm._s(_vm.propiedad.users.name))])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "text-dark fw-bold fs-4"
-  }, [_vm._v(_vm._s(_vm.propiedad.tipo_valor) + " " + _vm._s(_vm.propiedad.valor_pesos) + "\n            ")])]) : _vm._e()], 2)]);
+  }, [_vm._v(_vm._s(_vm.propiedad.tipo_valor) + " " + _vm._s(_vm.propiedad.valor_pesos) + "\n            ")])]) : _vm._e()])]);
 };
 var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* binding */ render),
+/* harmony export */   staticRenderFns: () => (/* binding */ staticRenderFns)
+/* harmony export */ });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _vm._m(0);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "card mb-3",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_c("img", {
+    staticClass: "card-img-top",
+    attrs: {
+      src: "/images/propiedad_defecto.webp",
+      alt: "defecto"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("h5", {
+    staticClass: "card-title placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-6"
+  })]), _vm._v(" "), _c("p", {
+    staticClass: "card-text placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-7"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-6"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-8"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-base-dv disabled placeholder col-6",
+    attrs: {
+      href: "#",
+      tabindex: "-1"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "card mb-3",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_c("img", {
+    staticClass: "card-img-top",
+    attrs: {
+      src: "/images/propiedad_defecto.webp",
+      alt: "defecto"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("h5", {
+    staticClass: "card-title placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-6"
+  })]), _vm._v(" "), _c("p", {
+    staticClass: "card-text placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-7"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-6"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-8"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-base-dv disabled placeholder col-6",
+    attrs: {
+      href: "#",
+      tabindex: "-1"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "card mb-3",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_c("img", {
+    staticClass: "card-img-top",
+    attrs: {
+      src: "/images/propiedad_defecto.webp",
+      alt: "defecto"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("h5", {
+    staticClass: "card-title placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-6"
+  })]), _vm._v(" "), _c("p", {
+    staticClass: "card-text placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-7"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-6"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-8"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-base-dv disabled placeholder col-6",
+    attrs: {
+      href: "#",
+      tabindex: "-1"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "card mb-3",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_c("img", {
+    staticClass: "card-img-top",
+    attrs: {
+      src: "/images/propiedad_defecto.webp",
+      alt: "defecto"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("h5", {
+    staticClass: "card-title placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-6"
+  })]), _vm._v(" "), _c("p", {
+    staticClass: "card-text placeholder-glow"
+  }, [_c("span", {
+    staticClass: "placeholder col-7"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-4"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-6"
+  }), _vm._v(" "), _c("span", {
+    staticClass: "placeholder col-8"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-base-dv disabled placeholder col-6",
+    attrs: {
+      href: "#",
+      tabindex: "-1"
+    }
+  })])])])]);
+}];
 render._withStripped = true;
 
 
@@ -6677,39 +7022,133 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container pt-5 pb-5"
-  }, [_vm._m(0), _vm._v(" "), _c("ul", {
-    staticClass: "nav nav-pills nav-fill flex-column flex-sm-row mb-5"
-  }, [_c("li", {
-    staticClass: "nav-item"
-  }, [_c("button", {
-    staticClass: "nav-link texto-subtitulo",
-    "class": {
-      "texto-subtitulo-active": _vm.marcarBotonActivo === 0
-    },
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "d-flex flex-column flex-md-row mb-5"
+  }, [_c("div", {
+    staticClass: "search-bar flex-column flex-md-row align-items-start align-items-md-center"
+  }, [_c("div", {
+    staticClass: "search-section"
+  }, [_c("label", [_vm._v("Region")]), _vm._v(" "), _c("select", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.regionSeleccionada,
+      expression: "regionSeleccionada"
+    }],
+    staticClass: "form-select border-0",
     on: {
-      click: function click($event) {
-        return _vm.mostrarTodasPropiedades();
+      change: [function ($event) {
+        var $$selectedVal = Array.prototype.filter.call($event.target.options, function (o) {
+          return o.selected;
+        }).map(function (o) {
+          var val = "_value" in o ? o._value : o.value;
+          return val;
+        });
+        _vm.regionSeleccionada = $event.target.multiple ? $$selectedVal : $$selectedVal[0];
+      }, _vm.actualizarComunas]
+    }
+  }, [_c("option", {
+    attrs: {
+      value: "",
+      selected: ""
+    }
+  }, [_vm._v("Seleccione Region")]), _vm._v(" "), _vm._l(_vm.ubicaciones, function (ubicacion) {
+    return _c("option", {
+      key: ubicacion.region,
+      domProps: {
+        value: ubicacion.region
+      }
+    }, [_vm._v("\n                        " + _vm._s(ubicacion.region) + "\n                    ")]);
+  })], 2)]), _vm._v(" "), _c("div", {
+    staticClass: "search-section"
+  }, [_c("label", [_vm._v("Comuna")]), _vm._v(" "), _c("select", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.comunaSeleccionada,
+      expression: "comunaSeleccionada"
+    }],
+    staticClass: "form-select border-0",
+    on: {
+      change: function change($event) {
+        var $$selectedVal = Array.prototype.filter.call($event.target.options, function (o) {
+          return o.selected;
+        }).map(function (o) {
+          var val = "_value" in o ? o._value : o.value;
+          return val;
+        });
+        _vm.comunaSeleccionada = $event.target.multiple ? $$selectedVal : $$selectedVal[0];
       }
     }
-  }, [_vm._v("Ver Todas")])]), _vm._v(" "), _vm._l(_vm.tipos_propiedades, function (tipo_propiedad) {
-    return [_c("li", {
-      staticClass: "nav-item"
-    }, [_c("button", {
-      staticClass: "nav-link texto-subtitulo",
-      "class": {
-        "texto-subtitulo-active": _vm.marcarBotonActivo === tipo_propiedad.id
-      },
-      on: {
-        click: function click($event) {
-          return _vm.mostrarPorTipoPropiedad(tipo_propiedad.id);
-        }
+  }, [_c("option", {
+    attrs: {
+      value: "",
+      selected: ""
+    }
+  }, [_vm._v("Seleccione Comuna")]), _vm._v(" "), _vm._l(_vm.comunas, function (comunas) {
+    return _c("option", {
+      key: comunas,
+      domProps: {
+        value: comunas
       }
-    }, [_vm._v(_vm._s(tipo_propiedad.nombre))])])];
-  })], 2), _vm._v(" "), _c("div", {
-    staticClass: "row row-cols-4"
-  }, _vm._l(_vm.obtenerPropiedadesPorTipo, function (propiedad) {
+    }, [_vm._v("\n                        " + _vm._s(comunas) + "\n                    ")]);
+  })], 2)]), _vm._v(" "), _c("div", {
+    staticClass: "search-section"
+  }, [_c("label", [_vm._v("Tipo de Propiedad")]), _vm._v(" "), _c("select", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.tipoPropiedadSeleccionada,
+      expression: "tipoPropiedadSeleccionada"
+    }],
+    staticClass: "form-select border-0",
+    on: {
+      change: function change($event) {
+        var $$selectedVal = Array.prototype.filter.call($event.target.options, function (o) {
+          return o.selected;
+        }).map(function (o) {
+          var val = "_value" in o ? o._value : o.value;
+          return val;
+        });
+        _vm.tipoPropiedadSeleccionada = $event.target.multiple ? $$selectedVal : $$selectedVal[0];
+      }
+    }
+  }, [_c("option", {
+    attrs: {
+      value: "",
+      selected: ""
+    }
+  }, [_vm._v("Ver Todas")]), _vm._v(" "), _vm._l(_vm.tipos_propiedades, function (tipo_propiedad) {
+    return _c("option", {
+      key: tipo_propiedad.id,
+      domProps: {
+        value: tipo_propiedad.id
+      }
+    }, [_vm._v("\n                        " + _vm._s(tipo_propiedad.nombre) + "\n                    ")]);
+  })], 2)])]), _vm._v(" "), [_c("button", {
+    staticClass: "search-btn-reset",
+    on: {
+      click: function click($event) {
+        return _vm.limpiarFiltros();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "bi bi-arrow-clockwise fs-3"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "search-btn btn-base-dv",
+    on: {
+      click: _vm.buscarPropiedades
+    }
+  }, [_vm._v("Buscar")])]], 2), _vm._v(" "), _vm.loading ? _c("LoadingCardPropiedades") : [_vm.obtenerPropiedadesPorTipo.length === 0 ? _c("div", {
+    staticClass: "alert alert-warning",
+    attrs: {
+      role: "alert"
+    }
+  }, [_vm._v("\n            No se encontraron propiedades que coincidan con los filtros seleccionados.\n        ")]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-3"
+  }, _vm._l(_vm.propiedadesParaMostrar, function (propiedad) {
     return _c("div", {
-      staticClass: "col"
+      staticClass: "col pb-3"
     }, [_c("CardPropiedades", {
       attrs: {
         propiedad: propiedad
@@ -6718,13 +7157,13 @@ var render = function render() {
   }), 0), _vm._v(" "), _vm.obtenerPropiedadesPorTipo.length > _vm.propiedadesMostradas ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12 text-center mt-3"
+    staticClass: "col-12 text-center mt-12"
   }, [_c("button", {
     staticClass: "btn btn-base-dv",
     on: {
       click: _vm.verMasPropiedades
     }
-  }, [_vm._v("\n                Ver más propiedades\n            ")])])]) : _vm._e()]);
+  }, [_vm._v("\n                    Ver más propiedades\n                ")])])]) : _vm._e()]], 2);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -6907,12 +7346,13 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", [_c("a", {
-    staticClass: "whatsapp-float",
+  return _c("div", {
+    staticClass: "whatsapp-chat"
+  }, [_vm._m(0), _vm._v(" "), _c("a", {
+    staticClass: "whatsapp-icono",
     attrs: {
       href: _vm.whatsappUrl,
-      target: "_blank",
-      "aria-label": "Chat en WhatsApp"
+      target: "_blank"
     }
   }, [_c("img", {
     attrs: {
@@ -6921,7 +7361,15 @@ var render = function render() {
     }
   })])]);
 };
-var staticRenderFns = [];
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "whatsapp-texto"
+  }, [_c("p", {
+    staticClass: "mb-0 text-center"
+  }, [_vm._v("¿Necesitas ayuda?"), _c("br"), _c("strong", [_vm._v("Chatea con nosotros")])])]);
+}];
 render._withStripped = true;
 
 
@@ -6956,7 +7404,7 @@ var render = function render() {
   }, [_c("swiper-slide", {
     staticClass: "swiper-slide position-relative"
   }, [_c("img", {
-    staticClass: "d-block w-100",
+    staticClass: "img-propiedad-carrusel",
     attrs: {
       src: "/images/FONDO-1.webp",
       alt: "..."
@@ -6964,7 +7412,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "slide-caption-overlay d-flex flex-column justify-content-center align-items-center"
   }, [_c("div", {
-    staticClass: "slide-caption-content text-white text-center p-4 rounded"
+    staticClass: "slide-caption-content text-white rounded"
   }, [_c("h1", {
     staticClass: "fw-bold mb-2"
   }, [_vm._v("Búsqueda de Bienes Raíces")]), _vm._v(" "), _c("p", {
@@ -6972,7 +7420,7 @@ var render = function render() {
   }, [_vm._v("\n                        INFINITY, pone a disposición su Plataforma Comercial para la Compra, Venta o\n                        Arriendo de un Bien Raíz. Sean estas para fines Comerciales, Productivos o\n                        Habitacionales.\n                    ")])])])]), _vm._v(" "), _c("swiper-slide", {
     staticClass: "swiper-slide position-relative"
   }, [_c("img", {
-    staticClass: "d-block w-100",
+    staticClass: "img-propiedad-carrusel",
     attrs: {
       src: "/images/FONDO-2.webp",
       alt: "..."
@@ -6980,7 +7428,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "slide-caption-overlay d-flex flex-column justify-content-center align-items-center"
   }, [_c("div", {
-    staticClass: "slide-caption-content text-white text-center p-4 rounded"
+    staticClass: "slide-caption-content text-white rounded"
   }, [_c("h1", {
     staticClass: "fw-bold mb-2"
   }, [_vm._v("Administración de Arriendo")]), _vm._v(" "), _c("p", {
@@ -6988,7 +7436,7 @@ var render = function render() {
   }, [_vm._v("\n                        INFINITY, pone a disposición su Estructura Organizacional para llevar a cabo la\n                        Administración\n                        del Bien Raíz de manera integral, desde la Cobranza al pago de los Gastos Comunes y solución\n                        de\n                        controversias.\n                    ")])])])]), _vm._v(" "), _c("swiper-slide", {
     staticClass: "swiper-slide position-relative"
   }, [_c("img", {
-    staticClass: "d-block w-100",
+    staticClass: "img-propiedad-carrusel",
     attrs: {
       src: "/images/FONDO-3.webp",
       alt: "..."
@@ -6996,7 +7444,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "slide-caption-overlay d-flex flex-column justify-content-center align-items-center"
   }, [_c("div", {
-    staticClass: "slide-caption-content text-white text-center p-4 rounded"
+    staticClass: "slide-caption-content text-white rounded"
   }, [_c("h1", {
     staticClass: "fw-bold mb-2"
   }, [_vm._v("Gestión de Compra y Venta de Propiedades")]), _vm._v(" "), _c("p", {
@@ -7004,7 +7452,7 @@ var render = function render() {
   }, [_vm._v("\n                        INFINITY, apoya y asesora en todo momento en la recepción del Bien Raíz para su Venta, así\n                        como\n                        en las gestiones para su Adquisición, sean estos para fines Habitacionales, Comerciales o\n                        Productivos.\n                    ")])])])]), _vm._v(" "), _c("swiper-slide", {
     staticClass: "swiper-slide position-relative"
   }, [_c("img", {
-    staticClass: "d-block w-100",
+    staticClass: "img-propiedad-carrusel",
     attrs: {
       src: "/images/FONDO-4.webp",
       alt: "..."
@@ -7012,7 +7460,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "slide-caption-overlay d-flex flex-column justify-content-center align-items-center"
   }, [_c("div", {
-    staticClass: "slide-caption-content text-white text-center p-4 rounded"
+    staticClass: "slide-caption-content text-white rounded"
   }, [_c("h1", {
     staticClass: "fw-bold mb-2"
   }, [_vm._v("Arriendo de Propiedades")]), _vm._v(" "), _c("p", {
@@ -7067,9 +7515,268 @@ var render = function render() {
       propiedad: _vm.propiedad,
       propiedades_destacadas: _vm.propiedades
     }
+  }), _vm._v(" "), _c("Whatsapp", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: _vm.whatsapp.estado,
+      expression: "whatsapp.estado"
+    }],
+    attrs: {
+      whatsapp: _vm.whatsapp
+    }
   })], 1);
 };
 var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* binding */ render),
+/* harmony export */   staticRenderFns: () => (/* binding */ staticRenderFns)
+/* harmony export */ });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _vm._m(0);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_c("header", {
+    staticClass: "bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
+  }, [_c("div", {
+    staticClass: "text-center text-white p-4 rounded"
+  }, [_c("h1", {
+    staticClass: "mb-2"
+  }, [_vm._v("Quiénes Somos")]), _vm._v(" "), _c("h2", {
+    staticClass: "mb-0 fw-light"
+  }, [_vm._v("Visión, Misión y Valores")])])]), _vm._v(" "), _c("div", {
+    staticClass: "container mt-5 mb-5"
+  }, [_c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n            INFINITY, perteneciente al Grupo Empresarial Euro-Latín Group, ha puesto en el centro de\n            sus prioridades, la entrega de Servicios Profesionales y Soluciones Integrales de alta calidad y\n            excelencia\n            en materia Inmobiliaria y Habitacional, destinadas a cubrir la más amplia gama de requerimientos y\n            exigencias de nuestros Clientes al momento de Vender, Adquirir, Construir, Arrendar, Tramitar,\n            Regularizar,\n            Promocionar o Administrar un Bien Raíz.\n\n            De esta manera, INFINITY se transforma en sinónimo de Protección, Eficiencia y Optimización de la\n            Rentabilidad Patrimonial de nuestros Clientes, dentro de un marco Jurídico, Ético y Profesional, basado\n            en\n            la Confianza, Responsabilidad, Puntualidad y Cumplimiento de cada Compromiso contraído, con un servicio\n            de\n            apoyo permanente y atención personalizada por parte de nuestros Ejecutivos.\n        ")]), _vm._v(" "), _c("div", {
+    staticClass: "accordion",
+    attrs: {
+      id: "accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "accordion-item"
+  }, [_c("h2", {
+    staticClass: "accordion-header",
+    attrs: {
+      id: "headingOne"
+    }
+  }, [_c("button", {
+    staticClass: "accordion-button",
+    attrs: {
+      type: "button",
+      "data-bs-toggle": "collapse",
+      "data-bs-target": "#collapseOne",
+      "aria-expanded": "true",
+      "aria-controls": "collapseOne"
+    }
+  }, [_c("h4", {
+    staticClass: "mb-0"
+  }, [_vm._v("Visión")])])]), _vm._v(" "), _c("div", {
+    staticClass: "accordion-collapse collapse show",
+    attrs: {
+      id: "collapseOne",
+      "aria-labelledby": "headingOne",
+      "data-bs-parent": "#accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "accordion-body"
+  }, [_c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n                            Ser una Empresa Líder por excelencia en el Sector Inmobiliario y de Inversiones, con un\n                            amplio Portafolio de Servicios y Proyectos a disposición de nuestros Clientes, con una\n                            extensa Cobertura de Mercado, operando sobre la base de la Confianza y Seriedad en la\n                            búsqueda de ampliar el valor de sus inversiones y satisfacción de sus necesidades.\n                        ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "accordion-item"
+  }, [_c("h2", {
+    staticClass: "accordion-header",
+    attrs: {
+      id: "headingTwo"
+    }
+  }, [_c("button", {
+    staticClass: "accordion-button collapsed",
+    attrs: {
+      type: "button",
+      "data-bs-toggle": "collapse",
+      "data-bs-target": "#collapseTwo",
+      "aria-expanded": "false",
+      "aria-controls": "collapseTwo"
+    }
+  }, [_c("h4", {
+    staticClass: "mb-0"
+  }, [_vm._v("Misión")])])]), _vm._v(" "), _c("div", {
+    staticClass: "accordion-collapse collapse",
+    attrs: {
+      id: "collapseTwo",
+      "aria-labelledby": "headingTwo",
+      "data-bs-parent": "#accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "accordion-body"
+  }, [_c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n                            Brindar un Servicio Integral de Calidad, basado en la Confianza, Responsabilidad,\n                            Puntualidad y Cumplimiento, para la Adquisición, Venta, Construcción, Arriendo,\n                            Tramitación,\n                            Regularización, Promoción o Administración de un Bien Raíz, entregando Soluciones\n                            Oportunas\n                            y Eficientes a las necesidades de nuestros Clientes.\n                        ")]), _vm._v(" "), _c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n\n                            Entregar Asistencia y Orientación Profesional a la obtención de Financiamiento, Créditos\n                            Hipotecarios, Trámites Legales y Jurídicos, así como en Materia Comercial, de Gestión y\n                            Marketing, mediante Asesorías Personalizadas y Especializadas.\n                        ")]), _vm._v(" "), _c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n                            Poner a disposición de nuestros Clientes, un Equipo de Profesionales con experiencia en\n                            otorgar Valor y Calidad de Servicio, en una esfera de Alto Compromiso Moral y Ético.\n                        ")]), _vm._v(" "), _c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v("\n                            Disponer de Proyectos Inmobiliarios enfocados en la Calidad de Vida de las Personas,\n                            buscando entregar la mejor relación Precio-Calidad, al tiempo de brindar una experiencia\n                            de\n                            compra de primer nivel.\n                        ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "accordion-item"
+  }, [_c("h2", {
+    staticClass: "accordion-header",
+    attrs: {
+      id: "headingThree"
+    }
+  }, [_c("button", {
+    staticClass: "accordion-button collapsed",
+    attrs: {
+      type: "button",
+      "data-bs-toggle": "collapse",
+      "data-bs-target": "#collapseThree",
+      "aria-expanded": "false",
+      "aria-controls": "collapseThree"
+    }
+  }, [_c("h4", {
+    staticClass: "mb-0"
+  }, [_vm._v("Valores Corporativos")])])]), _vm._v(" "), _c("div", {
+    staticClass: "accordion-collapse collapse",
+    attrs: {
+      id: "collapseThree",
+      "aria-labelledby": "headingThree",
+      "data-bs-parent": "#accordionExample"
+    }
+  }, [_c("div", {
+    staticClass: "accordion-body"
+  }, [_c("ul", {
+    staticClass: "list-group list-group-flush"
+  }, [_c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Confianza")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Profesionalismo")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Responsabilidad")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Excelencia")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Puntualidad")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Eficacia")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Compromiso")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Satisfacción")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Integridad")]), _vm._v(" "), _c("li", {
+    staticClass: "list-group-item text-muted fs-5"
+  }, [_vm._v("Orientación al Cliente")])])])])])])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* binding */ render),
+/* harmony export */   staticRenderFns: () => (/* binding */ staticRenderFns)
+/* harmony export */ });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c,
+    _setup = _vm._self._setupProxy;
+  return _c("div", [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "container mt-5 mb-5"
+  }, [_c("section", {
+    staticClass: "py-5"
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row g-4"
+  }, _vm._l(_setup.servicios, function (servicio, idx) {
+    return _c("div", {
+      key: idx,
+      staticClass: "col-md-6 col-lg-4"
+    }, [_c("div", {
+      staticClass: "card border-0 shadow-lg h-100 card-hover",
+      on: {
+        click: function click($event) {
+          return _setup.abrirModal(servicio);
+        }
+      }
+    }, [_c("div", {
+      staticClass: "card-body"
+    }, [_c("h5", {
+      staticClass: "card-title mb-0"
+    }, [_vm._v(_vm._s(servicio.titulo))])])])]);
+  }), 0)])])]), _vm._v(" "), _setup.modalAbierto ? _c("div", {
+    staticClass: "modal-backdrop-custom",
+    on: {
+      click: function click($event) {
+        if ($event.target !== $event.currentTarget) return null;
+        return _setup.cerrarModal.apply(null, arguments);
+      }
+    }
+  }, [_c("div", {
+    staticClass: "modal-custom"
+  }, [_c("h4", [_vm._v(_vm._s(_setup.modalServicio.titulo))]), _vm._v(" "), Array.isArray(_setup.modalServicio.descripcion) ? [_c("ul", {
+    staticClass: "modal-custom-list"
+  }, _vm._l(_setup.modalServicio.descripcion, function (item, i) {
+    return _c("li", {
+      key: i,
+      staticClass: "text-muted fs-5"
+    }, [_vm._v(_vm._s(item) + "\n                    ")]);
+  }), 0), _vm._v(" "), _setup.modalServicio.descripcionAdicional ? [_c("h6", {
+    staticClass: "fs-5"
+  }, [_vm._v("Otros Servicios inmobiliarios:")]), _vm._v(" "), _c("ul", {
+    staticClass: "modal-custom-list"
+  }, _vm._l(_setup.modalServicio.descripcionAdicional["Otros Servicios inmobiliarios:"], function (item, i) {
+    return _c("li", {
+      key: i,
+      staticClass: "text-muted fs-5"
+    }, [_vm._v(_vm._s(item))]);
+  }), 0)] : _vm._e()] : [_c("p", {
+    staticClass: "text-muted fs-5"
+  }, [_vm._v(_vm._s(_setup.modalServicio.descripcion))])], _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary mt-3",
+    on: {
+      click: _setup.cerrarModal
+    }
+  }, [_vm._v("Cerrar")])], 2)]) : _vm._e()]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c,
+    _setup = _vm._self._setupProxy;
+  return _c("header", {
+    staticClass: "bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
+  }, [_c("div", {
+    staticClass: "text-center text-white p-4 rounded"
+  }, [_c("h1", {
+    staticClass: "mb-2"
+  }, [_vm._v("Servicios Inmobiliarios")])])]);
+}];
 render._withStripped = true;
 
 
@@ -7150,6 +7857,8 @@ window.Vue = (__webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm.js
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('home', (__webpack_require__(/*! ./views/Home.vue */ "./resources/js/landing/views/Home.vue")["default"]));
 vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('propiedad', (__webpack_require__(/*! ./views/Propiedad.vue */ "./resources/js/landing/views/Propiedad.vue")["default"]));
+vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('quienes-somos', (__webpack_require__(/*! ./views/QuienesSomos.vue */ "./resources/js/landing/views/QuienesSomos.vue")["default"]));
+vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('servicios-inmobiliarios', (__webpack_require__(/*! ./views/ServiciosInmobiliarios.vue */ "./resources/js/landing/views/ServiciosInmobiliarios.vue")["default"]));
 /**
  * Next, we will create a fresh Vue application instance and attach it to
  * the page. Then, you may begin adding components to this application
@@ -7157,7 +7866,20 @@ vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('propiedad', (__webpack_re
  */
 
 var app = new vue__WEBPACK_IMPORTED_MODULE_2__["default"]({
-  el: '#app'
+  el: '#app',
+  mounted: function mounted() {
+    window.addEventListener('load', function () {
+      var loader = document.getElementById('page-loader');
+      if (loader) {
+        setTimeout(function () {
+          loader.style.opacity = '0';
+          setTimeout(function () {
+            loader.style.display = 'none';
+          }, 500); // espera que termine la transición
+        }, 500); // tu tiempo deseado
+      }
+    });
+  }
 });
 
 /***/ }),
@@ -12123,6 +12845,30 @@ ___CSS_LOADER_EXPORT___.push([module.id, "/**\n * Swiper 6.8.4\n * Most modern m
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "\n.card-img-top {\r\n    height: 200px;\r\n    width: 100%;\r\n    -o-object-fit: cover;\r\n       object-fit: cover;\n}\r\n", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css":
 /*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css ***!
@@ -12284,7 +13030,55 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.whatsapp-float[data-v-0207ba2c] {\r\n    position: fixed;\r\n    bottom: 20px;\r\n    right: 20px;\r\n    z-index: 999;\r\n    width: 125px;\r\n    height: 100px;\n}\n.whatsapp-float img[data-v-0207ba2c] {\r\n    width: 100%;\r\n    height: 100%;\r\n    border-radius: 50%;\r\n    transition: transform 0.3s ease;\n}\n.whatsapp-float img[data-v-0207ba2c]:hover {\r\n    transform: scale(1.1);\n}\r\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.whatsapp-chat[data-v-0207ba2c] {\r\n    position: fixed;\r\n    bottom: 20px;\r\n    right: 20px;\r\n    display: flex;\r\n    align-items: center;\r\n    border-radius: 25px;\r\n    padding: 8px 10px;\r\n    z-index: 1000;\n}\n.whatsapp-texto[data-v-0207ba2c] {\r\n    background-color: white;\r\n    padding: 8px 20px;\r\n    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);\r\n    margin-right: 10px;\r\n    font-size: 14px;\r\n    color: #333;\r\n    border-radius: 5px;\n}\n.whatsapp-icono img[data-v-0207ba2c] {\r\n    width: 56px;\r\n    height: 56px;\n}\r\n", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "\nheader[data-v-d6961b60] {\r\n    background-image: url('/images/quienes_somos.webp');\r\n    background-size: cover;\r\n    background-position: center;\r\n    height: 300px;\n}\nheader .text-center[data-v-d6961b60] {\r\n    background: rgba(0, 0, 0, 0.5);\r\n    padding: 20px;\r\n    border-radius: 10px;\n}\r\n", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "\nheader[data-v-fc1666ea] {\r\n    background-image: url('/images/quienes_somos.webp');\r\n    background-size: cover;\r\n    background-position: center;\r\n    height: 300px;\n}\nheader .text-center[data-v-fc1666ea] {\r\n    background: rgba(0, 0, 0, 0.5);\r\n    padding: 20px;\r\n    border-radius: 10px;\n}\n.card-hover[data-v-fc1666ea] {\r\n    transition: transform 0.2s, box-shadow 0.2s;\r\n    cursor: pointer;\n}\n.card-hover[data-v-fc1666ea]:hover {\r\n    transform: translateY(-8px) scale(1.03);\r\n    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);\r\n    background: #f8f9fa;\n}\r\n\r\n/* Modal styles */\n.modal-backdrop-custom[data-v-fc1666ea] {\r\n    position: fixed;\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    background: rgba(0, 0, 0, 0.5);\r\n    z-index: 1050;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\n}\n.modal-custom[data-v-fc1666ea] {\r\n    background: #fff;\r\n    padding: 2rem;\r\n    border-radius: 12px;\r\n    max-width: 500px;\r\n    width: 100%;\r\n    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);\n}\n@media screen and (max-width: 425px) {\n.modal-custom[data-v-fc1666ea] {\r\n        max-width: 400px;\n}\n.modal-custom-list[data-v-fc1666ea] {\nli[data-v-fc1666ea] {\r\n            font-size: 16px !important;\n}\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -32281,6 +33075,36 @@ var update = _style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMP
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_style_index_0_id_63e0067a_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css */ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_style_index_0_id_63e0067a_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_style_index_0_id_63e0067a_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css":
 /*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css ***!
@@ -32488,6 +33312,66 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Whatsapp_vue_vue_type_style_index_0_id_0207ba2c_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_style_index_0_id_d6961b60_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css */ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_style_index_0_id_d6961b60_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_style_index_0_id_d6961b60_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_style_index_0_id_fc1666ea_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css */ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_style_index_0_id_fc1666ea_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_style_index_0_id_fc1666ea_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
 
 /***/ }),
 
@@ -33915,15 +34799,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CardPropiedades_vue_vue_type_template_id_63e0067a__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CardPropiedades.vue?vue&type=template&id=63e0067a */ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=template&id=63e0067a");
 /* harmony import */ var _CardPropiedades_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CardPropiedades.vue?vue&type=script&lang=js */ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* harmony import */ var _CardPropiedades_vue_vue_type_style_index_0_id_63e0067a_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css */ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
 
+;
 
 
 /* normalize component */
-;
-var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _CardPropiedades_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
   _CardPropiedades_vue_vue_type_template_id_63e0067a__WEBPACK_IMPORTED_MODULE_0__.render,
   _CardPropiedades_vue_vue_type_template_id_63e0067a__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
@@ -33937,6 +34823,43 @@ var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__
 /* hot reload */
 if (false) { var api; }
 component.options.__file = "resources/js/landing/components/CardPropiedades/CardPropiedades.vue"
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue":
+/*!*****************************************************************************!*\
+  !*** ./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue ***!
+  \*****************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea */ "./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+var script = {}
+
+
+/* normalize component */
+;
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_1__["default"])(
+  script,
+  _LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__.render,
+  _LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/landing/components/Cargando/LoadingCardPropiedades.vue"
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
 
 /***/ }),
@@ -34458,6 +35381,86 @@ component.options.__file = "resources/js/landing/views/Propiedad.vue"
 
 /***/ }),
 
+/***/ "./resources/js/landing/views/QuienesSomos.vue":
+/*!*****************************************************!*\
+  !*** ./resources/js/landing/views/QuienesSomos.vue ***!
+  \*****************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true */ "./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true");
+/* harmony import */ var _QuienesSomos_vue_vue_type_style_index_0_id_d6961b60_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css */ "./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+var script = {}
+;
+
+
+/* normalize component */
+
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  script,
+  _QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render,
+  _QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+  false,
+  null,
+  "d6961b60",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/landing/views/QuienesSomos.vue"
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/landing/views/ServiciosInmobiliarios.vue":
+/*!***************************************************************!*\
+  !*** ./resources/js/landing/views/ServiciosInmobiliarios.vue ***!
+  \***************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true */ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true");
+/* harmony import */ var _ServiciosInmobiliarios_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js */ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js");
+/* harmony import */ var _ServiciosInmobiliarios_vue_vue_type_style_index_0_id_fc1666ea_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css */ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+;
+
+
+/* normalize component */
+
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _ServiciosInmobiliarios_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
+  _ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render,
+  _ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+  false,
+  null,
+  "fc1666ea",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/landing/views/ServiciosInmobiliarios.vue"
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
+
+/***/ }),
+
 /***/ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=script&lang=js":
 /*!*****************************************************************************************************!*\
   !*** ./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=script&lang=js ***!
@@ -34650,6 +35653,22 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js":
+/*!**************************************************************************************************!*\
+  !*** ./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js ***!
+  \**************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=script&setup=true&lang=js");
+ /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
 /***/ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=template&id=63e0067a":
 /*!***********************************************************************************************************!*\
   !*** ./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=template&id=63e0067a ***!
@@ -34663,6 +35682,23 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   staticRenderFns: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_template_id_63e0067a__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
 /* harmony export */ });
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_template_id_63e0067a__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!../../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./CardPropiedades.vue?vue&type=template&id=63e0067a */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=template&id=63e0067a");
+
+
+/***/ }),
+
+/***/ "./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea":
+/*!***********************************************************************************************************!*\
+  !*** ./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea ***!
+  \***********************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   staticRenderFns: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_LoadingCardPropiedades_vue_vue_type_template_id_a01e17ea__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!../../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/Cargando/LoadingCardPropiedades.vue?vue&type=template&id=a01e17ea");
 
 
 /***/ }),
@@ -34888,6 +35924,53 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true":
+/*!***********************************************************************************************!*\
+  !*** ./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true ***!
+  \***********************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   staticRenderFns: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_template_id_d6961b60_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=template&id=d6961b60&scoped=true");
+
+
+/***/ }),
+
+/***/ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true":
+/*!*********************************************************************************************************!*\
+  !*** ./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true ***!
+  \*********************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   staticRenderFns: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_template_id_fc1666ea_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/lib/loaders/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=template&id=fc1666ea&scoped=true");
+
+
+/***/ }),
+
+/***/ "./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css":
+/*!*************************************************************************************************************************!*\
+  !*** ./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css ***!
+  \*************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CardPropiedades_vue_vue_type_style_index_0_id_63e0067a_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/CardPropiedades/CardPropiedades.vue?vue&type=style&index=0&id=63e0067a&lang=css");
+
+
+/***/ }),
+
 /***/ "./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css":
 /*!**************************************************************************************************************************************!*\
   !*** ./resources/js/landing/components/DetallePropiedad/BloqueContactar.vue?vue&type=style&index=0&id=b31ae62c&scoped=true&lang=css ***!
@@ -34975,6 +36058,32 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Whatsapp_vue_vue_type_style_index_0_id_0207ba2c_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./Whatsapp.vue?vue&type=style&index=0&id=0207ba2c&scoped=true&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/components/Whatsapp/Whatsapp.vue?vue&type=style&index=0&id=0207ba2c&scoped=true&lang=css");
+
+
+/***/ }),
+
+/***/ "./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css":
+/*!*************************************************************************************************************!*\
+  !*** ./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css ***!
+  \*************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_QuienesSomos_vue_vue_type_style_index_0_id_d6961b60_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/QuienesSomos.vue?vue&type=style&index=0&id=d6961b60&scoped=true&lang=css");
+
+
+/***/ }),
+
+/***/ "./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css":
+/*!***********************************************************************************************************************!*\
+  !*** ./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css ***!
+  \***********************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_10_use_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_10_use_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ServiciosInmobiliarios_vue_vue_type_style_index_0_id_fc1666ea_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!../../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-10.use[1]!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-10.use[2]!./node_modules/vue-loader/lib/index.js??vue-loader-options!./resources/js/landing/views/ServiciosInmobiliarios.vue?vue&type=style&index=0&id=fc1666ea&scoped=true&lang=css");
 
 
 /***/ }),

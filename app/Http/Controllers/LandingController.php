@@ -17,6 +17,16 @@ class LandingController extends Controller
     {
         return view('landing.home');
     }
+
+    public function quienes_somos()
+    {
+        return view('landing.quienes-somos');
+    }
+
+    public function servicios_inmobiliarios()
+    {
+        return view('landing.servicios-inmobiliarios');
+    }
     
     public function store(Request $request)
     {

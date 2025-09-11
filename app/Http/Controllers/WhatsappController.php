@@ -9,8 +9,8 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class WhatsappController extends Controller
 {
     use AuthorizesRequests;
-    
-    
+
+
     public function __construct()
     {
         $this->middleware('permission:whatsapp')->only('index');
@@ -50,16 +50,16 @@ class WhatsappController extends Controller
      */
     public function store(Request $request)
     {
-       $whatsapp = Whatsapp::first();
+        $whatsapp = Whatsapp::first();
         if ($whatsapp) {
             $whatsapp->update([
-                'numero' => $request->numero,
+                'numero' => '+569' . $request->numero,
                 'mensaje' => $request->mensaje,
                 'estado' => $request->estado
             ]);
         } else {
             Whatsapp::create([
-                'numero' => $request->numero,
+                'numero' => '+569' . $request->numero,
                 'mensaje' => $request->mensaje,
                 'estado' => $request->estado
             ]);
@@ -78,7 +78,7 @@ class WhatsappController extends Controller
         try {
             $whatsapp = Whatsapp::findOrFail($id);
             $whatsapp->update([
-            'estado' => $request->estado
+                'estado' => $request->estado
             ]);
             $mensaje = $request->estado == 1 ? 'Whatsapp habilitado' : 'Whatsapp deshabilitado';
             return response()->json(['message' => $mensaje], 200);

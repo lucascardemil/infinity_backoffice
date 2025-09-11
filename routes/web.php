@@ -141,6 +141,8 @@ Route::group(['middleware' => ['auth']], function () {
 
 Route::get('/', [App\Http\Controllers\LandingController::class, 'home'])->name('landing.home');
 Route::get('/propiedad/{titulo?}', [App\Http\Controllers\LandingController::class, 'propiedad'])->name('landing.propiedad');
+Route::get('/quienes-somos', [App\Http\Controllers\LandingController::class, 'quienes_somos'])->name('landing.quienes-somos');
+Route::get('/servicios-inmobiliarios', [App\Http\Controllers\LandingController::class, 'servicios_inmobiliarios'])->name('landing.servicios-inmobiliarios');
 Route::get('/landing/propiedades', [App\Http\Controllers\LandingController::class, 'propiedades']);
 Route::get('/landing/agentes', [App\Http\Controllers\LandingController::class, 'agentes']);
 Route::get('/configuraciones/all', [App\Http\Controllers\ConfiguracionController::class, 'all']);
