@@ -26,7 +26,7 @@
 
                     <div class="my-5">
                         <h4 class="fw-bolder">Descripción</h4>
-                        <p class="text-muted fs-5">{{ propiedad.descripcion }}</p>
+                        <p class="text-muted justificar-descripcion fs-5">{{ propiedad.descripcion }}</p>
                     </div>
                     <hr>
 
@@ -195,5 +195,8 @@ export default {
 <style>
 .badge {
     line-height: inherit;
+}
+.justificar-descripcion{
+    text-align: justify;
 }
 </style>

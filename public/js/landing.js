@@ -6437,7 +6437,7 @@ var render = function render() {
   }, [_c("h4", {
     staticClass: "fw-bolder"
   }, [_vm._v("Descripción")]), _vm._v(" "), _c("p", {
-    staticClass: "text-muted fs-5"
+    staticClass: "text-muted justificar-descripcion fs-5"
   }, [_vm._v(_vm._s(_vm.propiedad.descripcion))])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "my-5"
   }, [_c("h4", {
@@ -12910,7 +12910,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.badge {\r\n    line-height: inherit;\n}\r\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.badge {\r\n    line-height: inherit;\n}\n.justificar-descripcion{\r\n    text-align: justify;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
