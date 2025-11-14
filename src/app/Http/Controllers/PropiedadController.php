@@ -35,7 +35,7 @@ class PropiedadController extends Controller
     {
         $user = auth()->user(); // Obtener al usuario autenticado
         $userId = $user->id ?? null;
-        $userRole = $user->roles->first()->name ?? null; // Obtener el nombre del rol del usuario
+        $userRole = strtolower($user->roles->first()->name ?? ''); // Obtener el nombre del rol del usuario en minúsculas
 
         // Verificar permisos de acceso según el rol
         if (!in_array($userRole, ['administrador', 'agente'])) {

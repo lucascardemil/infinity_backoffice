@@ -41,6 +41,8 @@ Vue.component('whatsapp', require('./views/Whatsapp/Whatsapp.vue').default);
  * or customize the JavaScript scaffolding to fit your unique needs.
  */
 
+console.log('prueba HMR');
+
 const app = new Vue({
     el: '#app'
 });

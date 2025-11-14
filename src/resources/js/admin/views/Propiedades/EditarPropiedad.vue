@@ -69,26 +69,26 @@
                                                     <input class="form-control"
                                                         :class="{ 'is-invalid': errors_editar?.valor_pesos ? errors_editar?.valor_pesos.length > 0 : '' }"
                                                         v-model="editar.valor_uf" placeholder="Valor UF"
-                                                        id="inputEditarPropiedadValorUF" @input="convertir" />
+                                                        id="inputEditarPropiedadValorUF" @input="convertir_editar" />
                                                 </div>
                                                 <div class="input-group mb-3">
                                                     <select class="form-select" id="selectValorUF"
-                                                        v-model="tipoConversion">
+                                                        v-model="tipoConversionEditar" @change="convertir_editar">
                                                         <option value="$">UF a Pesos</option>
                                                         <option value="UF">Pesos a UF</option>
                                                     </select>
                                                     <input class="form-control"
                                                         :class="{ 'is-invalid': errors_editar?.valor_pesos ? errors_editar?.valor_pesos.length > 0 : '' }"
                                                         v-model="editar.cantidad" id="cantidadValorUF"
-                                                        placeholder="Ingrese cantidad" @input="convertir" />
+                                                        placeholder="Ingrese cantidad" @input="convertir_editar" />
                                                 </div>
                                             </div>
                                             <div class="mb-3">
                                                 <label for="inputEditarPropiedadValorPesos" class="form-label
-                                        ">{{ tipoConversion === "UF a Pesos" ? "Valor Pesos" : "Valor UF" }}</label>
+                                        ">{{ tipoConversionEditar === "$" ? "Valor Total Pesos" : "Valor Total UF" }}</label>
                                                 <input type="text" autocomplete="off" class="form-control"
                                                     :class="{ 'is-invalid': errors_editar?.valor_pesos ? errors_editar?.valor_pesos.length > 0 : '' }"
-                                                    id="inputEditarPropiedadValorPesos" :placeholder="tipoConversion"
+                                                    id="inputEditarPropiedadValorPesos" :placeholder="tipoConversionEditar"
                                                     v-model="editar.valor_pesos" min="0">
                                             </div>
                                             <div class="mb-3">
@@ -295,6 +295,7 @@ export default {
         ubicaciones: Array,
         categorias_secundarias: Array,
         atributos_adicionales: Array,
+        valor_uf: Number
     },
     components: {
         LoadingComponent,
@@ -306,7 +307,7 @@ export default {
         return {
             cantidad: '',
             resultado: 0,
-            tipoConversion: "UF a Pesos",
+            tipoConversionEditar: "UF",
             ciudades: [],
             editar: {
                 id: 0,
@@ -344,6 +345,7 @@ export default {
             immediate: true,
             handler(propiedadEditar) {
                 if (propiedadEditar) {
+                    console.log(propiedadEditar);
                     this.editar.id = propiedadEditar.id
                     this.editar.titulo = propiedadEditar.titulo
                     this.editar.tipo_propiedad_id = propiedadEditar.tipo_propiedad_id
@@ -365,9 +367,9 @@ export default {
                     this.editar.estado_propiedad = propiedadEditar.estado
                     this.editar.cantidad = propiedadEditar.cantidad
                     this.editar.valor_uf = propiedadEditar.valor_uf
-                    this.tipoConversion = propiedadEditar.tipo_valor
+                    this.tipoConversionEditar = propiedadEditar.tipo_valor
 
-                    if (this.tipoConversion === "UF a Pesos") {
+                    if (this.tipoConversionEditar === "$") {
                         this.editar.tipo_valor = "$";
                     } else {
                         this.editar.tipo_valor = "UF";

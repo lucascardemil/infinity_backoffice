@@ -1,0 +1,50 @@
+services:
+  app:
+    build:
+      context: ./docker/php
+    container_name: laravel_app
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - "9000:9000"
+    networks:
+      - laravel
+    deploy:
+      resources:
+        limits:
+          memory: 300M     # Laravel + PHP-FPM corriendo ligero
+        reservations:
+          memory: 150M
+  web:
+    image: nginx:latest
+    container_name: laravel-vue-nginx
+    ports:
+      - "8081:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - laravel
+
+  db:
+    image: mysql:8.0
+    container_name: laravel_db
+    environment:
+      MYSQL_DATABASE: infinity_backoffice_bd
+      MYSQL_USER: infinity_user
+      MYSQL_PASSWORD: 7txpjtQCkwnx.
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - laravel
+
+volumes:
+  dbdata:
+
+networks:
+  laravel:

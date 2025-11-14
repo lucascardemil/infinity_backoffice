@@ -1,6 +1,6 @@
 export default {
     watch: {
-        'propiedad.propiedad.valor_uf': function (val) {
+        'propiedad.valor_uf': function (val) {
             if (!val) {
                 this.convertir();
             }

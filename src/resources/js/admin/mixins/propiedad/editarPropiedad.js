@@ -1,8 +1,8 @@
 export default {
     watch: {
-        'editar.editar.valor_uf': function (val) {
+        'editar.valor_uf': function (val) {
             if (!val) {
-                this.convertir();
+                this.convertir_editar();
             }
         },
         'editar.titulo': function (val) {
@@ -93,14 +93,14 @@ export default {
         capitalize(texto) {
             return texto.charAt(0).toUpperCase() + texto.slice(1);
         },
-        convertir() {
+        convertir_editar() {
             if (!this.editar.cantidad || isNaN(this.editar.cantidad) || !this.editar.valor_uf) {
                 this.editar.valor_pesos = 0;
                 this.editar.cantidad = '';
                 return;
             }
 
-            if (this.tipoConversion === "UF a Pesos") {
+            if (this.tipoConversionEditar === "$") {
                 this.editar.tipo_valor = "$";
                 this.editar.valor_pesos = Math.round(this.editar.cantidad * this.editar.valor_uf);
             } else {
